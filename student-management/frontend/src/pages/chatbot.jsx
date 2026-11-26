@@ -1,10 +1,11 @@
 
 import { useState } from 'react';
+import ReactMarkdown from 'react-markdown';
 import './chatbot.css';
 
-function Chatbot() {
+const API = 'http://127.0.0.1:8000';
 
-    // Store conversation messages
+function Chatbot() {
     const [message, setMessage] = useState([
         {
             role: "assistant",
@@ -12,33 +13,66 @@ function Chatbot() {
         }
     ]);
 
-    // Store user input
     const [input, setInput] = useState("");
+    const [loading, setLoading] = useState(false);
 
-    // Send message
-    function sendMessage(e) {
-
+    async function sendMessage(e) {
         e.preventDefault();
 
-        if (input.trim() === "") return;
+        const userInput = input.trim();
 
-        const userMessage = {
-            role: "user",
-            content: input
-        };
+        if (!userInput || loading) return;
 
-        const botMessage = {
-            role: "assistant",
-            content: "I am a bot, I will answer you soon..."
-        };
-
-        setMessage([
-            ...message,
-            userMessage,
-            botMessage
+        setMessage(prev => [
+            ...prev,
+            {
+                role: "user",
+                content: userInput
+            }
         ]);
 
         setInput("");
+        setLoading(true);
+
+        try {
+            const response = await fetch(`${API}/chat`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message: userInput
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error("Failed to get AI response");
+            }
+
+            const data = await response.json();
+
+            setMessage(prev => [
+                ...prev,
+                {
+                    role: "assistant",
+                    content: data.reply
+                }
+            ]);
+
+        } catch (error) {
+            console.error("Chatbot error:", error);
+
+            setMessage(prev => [
+                ...prev,
+                {
+                    role: "assistant",
+                    content: "Sorry, I couldn't connect to the AI. Please try again."
+                }
+            ]);
+
+        } finally {
+            setLoading(false);
+        }
     }
 
     return (
@@ -51,25 +85,47 @@ function Chatbot() {
                 {message.map((msg, index) => (
                     <div
                         key={index}
-                        className={msg.role}
+                        className={`message-row ${msg.role}`}
                     >
-                        {msg.content}
+                        {msg.role === "assistant" && (
+                            <div className="bot-avatar">AI</div>
+                        )}
+
+                        <div className="message-content">
+                            {msg.role === "assistant" ? (
+                                <ReactMarkdown>
+                                    {msg.content}
+                                </ReactMarkdown>
+                            ) : (
+                                msg.content
+                            )}
+                        </div>
                     </div>
                 ))}
 
+                {loading && (
+                    <div className="message-row assistant">
+                        <div className="bot-avatar">AI</div>
+                        <div className="message-content">
+                            AI is thinking...
+                        </div>
+                    </div>
+                )}
+
             </div>
 
-            <form onSubmit={sendMessage}>
+            <form onSubmit={sendMessage} className="chat-form">
 
                 <input
                     type="text"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     placeholder="Type your message..."
+                    disabled={loading}
                 />
 
-                <button type="submit">
-                    Send
+                <button type="submit" disabled={loading}>
+                    {loading ? "Sending..." : "Send"}
                 </button>
 
             </form>
@@ -79,3 +135,4 @@ function Chatbot() {
 }
 
 export default Chatbot;
+

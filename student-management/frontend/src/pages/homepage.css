@@ -1,0 +1,135 @@
+
+.homepage {
+    padding: 10px 0;
+}
+
+.welcome-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 45px;
+    background: linear-gradient(120deg, #210225);
+    border-radius: 18px;
+    color: white;
+    margin-bottom: 40px;
+}
+
+.welcome-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #dbeafe;
+}
+
+.welcome-section h1 {
+    color: white !important;
+    font-size: 38px;
+    margin: 15px 0;
+}
+
+.welcome-section p {
+    color: #dbeafe;
+    max-width: 500px;
+}
+
+.welcome-icon {
+    width: 110px;
+    height: 110px;
+    border-radius: 25px;
+    background: rgba(255, 255, 255, 0.15);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.welcome-icon span {
+    font-size: 55px;
+}
+
+.dashboard-heading {
+    margin-bottom: 22px;
+}
+
+.dashboard-heading h2 {
+    font-size: 22px;
+    margin-bottom: 5px;
+}
+
+.dashboard-heading p {
+    margin-top: 0;
+}
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.dashboard-card {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+}
+
+.card-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 24px;
+    margin-bottom: 18px;
+}
+
+.card-icon.blue {
+    background: #dbeafe;
+}
+
+.card-icon.purple {
+    background: #ede9fe;
+}
+
+.card-icon.green {
+    background: #dcfce7;
+}
+
+.dashboard-card h3 {
+    font-size: 17px;
+}
+
+.dashboard-card p {
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.homepage-footer {
+    text-align: center;
+    margin-top: 45px;
+    font-size: 12px;
+}
+
+@media (max-width: 700px) {
+    .welcome-section {
+        padding: 25px;
+    }
+
+    .welcome-icon {
+        display: none;
+    }
+
+    .welcome-section h1 {
+        font-size: 28px;
+    }
+
+    .dashboard-cards {
+        grid-template-columns: 1fr;
+    }
+}

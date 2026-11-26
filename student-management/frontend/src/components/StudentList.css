@@ -1,12 +1,18 @@
 
 .student-list {
     margin-top: 30px;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
 }
 
 .student-list h2 {
-    color: #1e293b;
+    color: #0f172a;
     font-size: 22px;
-    margin-bottom: 18px;
+    font-weight: 700;
+    margin-bottom: 22px;
 }
 
 .student-list > p {

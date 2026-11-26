@@ -1,13 +1,53 @@
+
+.student-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+}
+
+.student-item:hover {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+}
+
+.student-item span {
+    color: #334155;
+    font-size: 15px;
+    font-weight: 500;
+}
+
 .delete-button {
-    background-color: #ef4444;
-    color: white;
+    background-color: #fee2e2;
+    color: #dc2626;
     border: none;
-    padding: 9px 15px;
-    border-radius: 6px;
+    padding: 9px 16px;
+    border-radius: 7px;
     cursor: pointer;
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
 }
 
 .delete-button:hover {
     background-color: #dc2626;
+    color: white;
+}
+
+@media (max-width: 500px) {
+    .student-item {
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .student-item span {
+        font-size: 13px;
+    }
 }

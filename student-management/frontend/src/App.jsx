@@ -5,7 +5,7 @@ import './App.css';
 import StudentForm from './components/StudentForm';
 import StudentList from './components/StudentList';
 
-import Chatbot from './pages/Chatbot';
+import Chatbot from './pages/chatbot';
 import Homepage from './pages/homepage';
 
 const API = 'http://127.0.0.1:8000';

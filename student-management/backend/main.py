@@ -1,14 +1,38 @@
 
+import os
+import sqlite3
+
+from dotenv import load_dotenv
+from openai import OpenAI
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
-import sqlite3
+from pydantic import BaseModel, Field
 
-# Create FastAPI application
-app = FastAPI()
 
-# Configure CORS
+app = FastAPI(
+    title="Student Management API",
+    description="Student Management System with NVIDIA AI Chatbot",
+    version="1.0.0"
+)
+
+load_dotenv()
+
+api_key = os.getenv("NVIDIA_API_KEY")
+MODEL = os.getenv("NVIDIA_MODEL")
+
+if not api_key:
+    raise RuntimeError("NVIDIA_API_KEY is missing from the .env file")
+
+if not MODEL:
+    raise RuntimeError("NVIDIA_MODEL is missing from the .env file")
+
+client = OpenAI(
+    base_url="https://integrate.api.nvidia.com/v1",
+    api_key=api_key,
+    timeout=30.0
+)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -20,14 +44,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Database connection
+
 def get_db_connection():
     connection = sqlite3.connect("students.db")
     connection.row_factory = sqlite3.Row
     return connection
 
 
-# Create database table
 connection = get_db_connection()
 
 connection.execute("""
@@ -42,13 +65,15 @@ connection.commit()
 connection.close()
 
 
-# Student data structure
 class Student(BaseModel):
     name: str
     age: int
 
 
-# Home endpoint
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=5000)
+
+
 @app.get("/")
 def home():
     return {
@@ -56,7 +81,6 @@ def home():
     }
 
 
-# Get all students
 @app.get("/students")
 def get_students():
     connection = get_db_connection()
@@ -70,7 +94,6 @@ def get_students():
     return [dict(student) for student in students]
 
 
-# Add a student
 @app.post("/students")
 def add_student(student: Student):
     connection = get_db_connection()
@@ -88,7 +111,6 @@ def add_student(student: Student):
     }
 
 
-# Delete a student
 @app.delete("/students/{student_id}")
 def delete_student(student_id: int):
     connection = get_db_connection()
@@ -112,7 +134,6 @@ def delete_student(student_id: int):
     }
 
 
-# Update a student
 @app.put("/students/{student_id}")
 def update_student(student_id: int, student: Student):
     connection = get_db_connection()
@@ -134,3 +155,73 @@ def update_student(student_id: int, student: Student):
     return {
         "message": "Student updated successfully!"
     }
+
+
+@app.post("/chat")
+def chat_with_ai(request: ChatRequest):
+    try:
+        response = client.chat.completions.create(
+            model=MODEL,
+            messages=[
+                {
+                    "role": "system",
+                    "content": """
+                    You are a friendly, professional AI learning assistant.
+
+                    RESPONSE GUIDELINES:
+
+                    1. Explain concepts using beginner-friendly language.
+                    2. Use descriptive Markdown headings.
+                    3. Use **bold text** for important terms.
+                    4. Use bullet points for lists.
+                    5. Use numbered lists for instructions.
+                    6. Use Markdown tables when comparing information.
+                    7. Use properly formatted code blocks for programming.
+                    8. Keep paragraphs short and readable.
+                    9. Avoid unnecessary repetition.
+                    10. Give practical examples where useful.
+
+                    FORMATTING RULES:
+
+                    - Return valid Markdown.
+                    - Do not unnecessarily escape Markdown characters.
+                    - Do not wrap the entire response in quotation marks.
+                    - Do not put the entire answer inside a code block.
+                    - Avoid raw Markdown escape sequences.
+                    - Keep answers informative but concise.
+
+                    Your goal is to make every answer organized,
+                    readable and easy for beginners to understand.
+                    """
+                },
+                {
+                    "role": "user",
+                    "content": request.message
+                }
+            ],
+            max_tokens=1024,
+            timeout=30.0
+        )
+
+        reply = response.choices[0].message.content
+
+        if not reply:
+            raise HTTPException(
+                status_code=502,
+                detail="The AI returned an empty response."
+            )
+
+        return {
+            "reply": reply
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception as e:
+        print("NVIDIA API Error:", str(e))
+
+        raise HTTPException(
+            status_code=502,
+            detail="The AI service could not complete your request. Please try again."
+        )
